@@ -2,20 +2,21 @@ name: Build Debian 11 armhf Rootfs for OMAP3 EVM
 on: [workflow_dispatch]
 jobs:
   build-rootfs:
-    runs-on: ubuntu-latest
+    # Нативный arm64-раннер: armhf бинарники исполняются через CONFIG_COMPAT.
+    # QEMU не требуется.
+    runs-on: ubuntu-24.04-arm
     steps:
-      - name: Install debootstrap and qemu
+      - name: Install debootstrap
         run: |
           sudo apt-get update
-          sudo apt-get install -y debootstrap qemu-user-static binfmt-support xz-utils
+          sudo apt-get install -y debootstrap xz-utils
 
       - name: Build Debian 11 Bullseye armhf rootfs
         run: |
           set -e
           mkdir rootfs
-          sudo debootstrap --arch=armhf --foreign bullseye rootfs http://deb.debian.org/debian
-          sudo cp /usr/bin/qemu-arm-static rootfs/usr/bin/
-          sudo chroot rootfs /debootstrap/debootstrap --second-stage
+          # Обычный (НЕ --foreign) дебаутстрап: сразу второй этап, без QEMU.
+          sudo debootstrap --arch=armhf bullseye rootfs http://deb.debian.org/debian
 
           sudo chroot rootfs /bin/bash -c "
             set -e
@@ -75,10 +76,9 @@ EOF
             apt-get clean
           "
 
-          # Место под ваши ядро и модули (можно заранее положить сюда .deb или /lib/modules)
+          # Место под ваши ядро и модули (из Debian 11 armhf, как вы и планировали)
           sudo mkdir -p rootfs/lib/modules rootfs/boot
 
-          sudo rm -f rootfs/usr/bin/qemu-arm-static
           sudo tar -cJf debian11-armhf-rootfs.tar.xz -C rootfs .
           ls -lh debian11-armhf-rootfs.tar.xz
 
