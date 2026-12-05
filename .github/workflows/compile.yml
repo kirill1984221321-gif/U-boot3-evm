@@ -13,10 +13,12 @@ jobs:
         run: |
           wget https://deb.debian.org/debian/pool/main/u/u-boot/u-boot_2021.01+dfsg.orig.tar.xz
           tar -xf u-boot_2021.01+dfsg.orig.tar.xz
+          echo "--- Содержимое текущей директории после распаковки ---"
+          ls -la
 
       - name: Configure and build U-Boot
         run: |
-          cd u-boot-2021.01+dfsg
+          cd u-boot-2021.01
           make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- omap3_evm_defconfig
           make ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j$(nproc)
 
@@ -25,5 +27,5 @@ jobs:
         with:
           name: uboot-omap3-evm
           path: |
-            u-boot-2021.01+dfsg/MLO
-            u-boot-2021.01+dfsg/u-boot.img
+            u-boot-2021.01/MLO
+            u-boot-2021.01/u-boot.img
